@@ -2,6 +2,7 @@ import { UserButton } from '@clerk/nextjs';
 import { gate } from '@/lib/auth';
 import { loadAll } from '@/lib/db';
 import { saveProfile, saveWedding } from '@/app/actions';
+import { ActionForm } from '@/components/ActionForm';
 import { SubmitButton } from '@/components/SubmitButton';
 
 export const dynamic = 'force-dynamic';
@@ -21,7 +22,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
       {sp.saved && <div className="ok">Saved.</div>}
       {sp.e && <div className="err">Check the name and weights (20–400 kg).</div>}
 
-      <form action={saveWedding} className="card">
+      <ActionForm action={saveWedding} className="card">
         <h2>Wedding date</h2>
         {me.role === 'admin' ? (
           <>
@@ -31,10 +32,10 @@ export default async function Settings({ searchParams }: { searchParams: Promise
         ) : (
           <p className="muted">{wedding ?? 'Not set'} (only the admin can change this)</p>
         )}
-      </form>
+      </ActionForm>
 
       {editable.map((p) => (
-        <form action={saveProfile} className="card" key={p.clerk_id}>
+        <ActionForm action={saveProfile} className="card" key={p.clerk_id}>
           <input type="hidden" name="forId" value={p.clerk_id} />
           <h2>{p.clerk_id === me.id ? 'You' : p.name}</h2>
           <label htmlFor={`n-${p.clerk_id}`}>Display name</label>
@@ -50,7 +51,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
             </div>
           </div>
           <SubmitButton>Save</SubmitButton>
-        </form>
+        </ActionForm>
       ))}
     </>
   );

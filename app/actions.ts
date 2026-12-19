@@ -1,7 +1,8 @@
 'use server';
 
+// Each action returns the path to open next; components/ActionForm.tsx navigates there.
+
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
 import { gate } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { MEASURE_KEYS } from '@/lib/measures';
@@ -24,8 +25,8 @@ export async function saveCheckin(fd: FormData) {
   const who = target(me, fd.get('forId'));
   const date = String(fd.get('date') ?? '');
   const weight = num(fd.get('weight'));
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > todayIST()) redirect('/log?e=date');
-  if (weight == null || !(weight >= 20 && weight <= 400)) redirect('/log?e=weight');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > todayIST()) return '/log?e=date';
+  if (weight == null || !(weight >= 20 && weight <= 400)) return '/log?e=weight';
 
   const fresh: Record<string, number> = {};
   for (const k of MEASURE_KEYS) {
@@ -38,9 +39,9 @@ export async function saveCheckin(fd: FormData) {
     { clerk_id: who, on_date: date, weight_kg: weight, measures: { ...((old?.measures as object) ?? {}), ...fresh } },
     { onConflict: 'clerk_id,on_date' },
   );
-  if (error) redirect('/log?e=save');
+  if (error) return '/log?e=save';
   revalidatePath('/', 'layout');
-  redirect('/?saved=1');
+  return '/?saved=1';
 }
 
 export async function deleteCheckin(fd: FormData) {
@@ -50,7 +51,7 @@ export async function deleteCheckin(fd: FormData) {
   if (me.role !== 'admin') q = q.eq('clerk_id', me.id);
   await q;
   revalidatePath('/', 'layout');
-  redirect('/log');
+  return '/log';
 }
 
 export async function saveProfile(fd: FormData) {
@@ -60,17 +61,17 @@ export async function saveProfile(fd: FormData) {
   const start = num(fd.get('start'));
   const goal = num(fd.get('goal'));
   const ok = (v: number | null) => v == null || (v >= 20 && v <= 400);
-  if (!name || !ok(start) || !ok(goal)) redirect('/settings?e=profile');
+  if (!name || !ok(start) || !ok(goal)) return '/settings?e=profile';
   await db().from('people_sweat_vows').update({ name, start_kg: start, target_kg: goal }).eq('clerk_id', who);
   revalidatePath('/', 'layout');
-  redirect('/settings?saved=1');
+  return '/settings?saved=1';
 }
 
 export async function saveWedding(fd: FormData) {
   const me = await gate(true);
-  if (me.role !== 'admin') redirect('/settings'); // admin only
+  if (me.role !== 'admin') return '/settings'; // admin only
   const d = String(fd.get('wedding') ?? '');
   await db().from('app_settings_sweat_vows').update({ wedding_date: /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null }).eq('id', 1);
   revalidatePath('/', 'layout');
-  redirect('/settings?saved=1');
+  return '/settings?saved=1';
 }

@@ -3,6 +3,7 @@ import { loadAll } from '@/lib/db';
 import { MEASURES } from '@/lib/measures';
 import { fmtDate, todayIST } from '@/lib/stats';
 import { deleteCheckin, saveCheckin } from '@/app/actions';
+import { ActionForm } from '@/components/ActionForm';
 import { SubmitButton } from '@/components/SubmitButton';
 
 export const dynamic = 'force-dynamic';
@@ -20,7 +21,7 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ e?
     <>
       <h1>Log</h1>
       {e && <div className="err">{ERR[e] ?? 'Something went wrong.'}</div>}
-      <form action={saveCheckin} className="card">
+      <ActionForm action={saveCheckin} className="card">
         {me.role === 'admin' && (
           <>
             <label htmlFor="forId">For</label>
@@ -51,7 +52,7 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ e?
           </div>
         </details>
         <SubmitButton>Save check-in</SubmitButton>
-      </form>
+      </ActionForm>
 
       <div className="card">
         <h2>Your recent entries</h2>
@@ -60,10 +61,10 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ e?
           {[...mine].reverse().slice(0, 10).map((c) => (
             <div key={c.id}>
               <span>{fmtDate(c.on_date)} · <b>{c.weight_kg} kg</b>{Object.keys(c.measures).length > 0 && <span className="muted"> · +{Object.keys(c.measures).length} measures</span>}</span>
-              <form action={deleteCheckin}>
+              <ActionForm action={deleteCheckin}>
                 <input type="hidden" name="id" value={c.id} />
                 <SubmitButton className="btn small" busy="Deleting…" aria-label={`Delete entry for ${c.on_date}`}>Delete</SubmitButton>
-              </form>
+              </ActionForm>
             </div>
           ))}
         </div>
