@@ -45,7 +45,7 @@ details summary { cursor: pointer; padding: 12px 0; font-weight: 600; }
 }
 .tabs a { flex: 1; text-align: center; padding: 14px 0; color: var(--muted); text-decoration: none; font-size: .9rem; }
 .tabs a.on { color: var(--ink); font-weight: 700; }
-.list > div { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
-.list > div:first-child { border-top: 0; }
+.list > div, .list > a > div { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.list > div:first-child, .list > a:first-child > div { border-top: 0; }
 a.row-link { color: inherit; text-decoration: none; }
 @media (min-width: 700px) { main { max-width: 760px; } .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .twocol > .card { margin-bottom: 0; } }
