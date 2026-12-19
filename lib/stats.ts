@@ -2,8 +2,21 @@ export const todayIST = () => new Date().toLocaleDateString('en-CA', { timeZone:
 
 const MS_DAY = 864e5;
 export const dayNum = (iso: string) => Date.parse(iso + 'T00:00:00Z') / MS_DAY;
-export const fmtDate = (iso: string) =>
-  new Date(iso + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// Built by hand, not toLocaleDateString: server and phone must print the same text.
+export const fmtDate = (iso: string) => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+
+/** One colour per person, by join order. */
+export const COLORS = ['#e0634d', '#2a78d6'];
+
+/** Round axis ticks (1, 2 or 5 times a power of ten) that cover lo..hi. */
+export function niceTicks(lo: number, hi: number): number[] {
+  const raw = Math.max(hi - lo, 1) / 4;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= raw - 1e-9)!;
+  const from = Math.floor(lo / step + 1e-9), to = Math.max(Math.ceil(hi / step - 1e-9), from + 1);
+  return Array.from({ length: to - from + 1 }, (_, i) => Number(((from + i) * step).toFixed(6)));
+}
 
 /** 0 at start weight, 100 at target. Unclamped so a gain shows as negative. */
 export function progressPct(start: number, current: number, target: number) {

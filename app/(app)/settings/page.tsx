@@ -2,6 +2,7 @@ import { UserButton } from '@clerk/nextjs';
 import { gate } from '@/lib/auth';
 import { loadAll } from '@/lib/db';
 import { saveProfile, saveWedding } from '@/app/actions';
+import { SubmitButton } from '@/components/SubmitButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,7 +26,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
         {me.role === 'admin' ? (
           <>
             <input name="wedding" type="date" defaultValue={wedding ?? ''} aria-label="Wedding date" />
-            <button className="btn">Save date</button>
+            <SubmitButton>Save date</SubmitButton>
           </>
         ) : (
           <p className="muted">{wedding ?? 'Not set'} (only the admin can change this)</p>
@@ -48,7 +49,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
               <input id={`g-${p.clerk_id}`} name="goal" type="number" inputMode="decimal" step="0.1" defaultValue={p.target_kg ?? ''} />
             </div>
           </div>
-          <button className="btn">Save</button>
+          <SubmitButton>Save</SubmitButton>
         </form>
       ))}
     </>

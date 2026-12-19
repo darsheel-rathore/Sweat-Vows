@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { roleOf } from '../lib/gate';
-import { progressPct, project, slopePerDay } from '../lib/stats';
+import { fmtDate, niceTicks, progressPct, project, slopePerDay } from '../lib/stats';
 
 describe('roleOf (access gate)', () => {
   it('accepts only exact admin/member', () => {
@@ -39,4 +39,14 @@ describe('progress and projection', () => {
     expect(project(up, 80, week(20), week(2)).onTrack).toBe(false);
     expect(project([{ on_date: week(0), weight_kg: 79 }], 80, null, week(0)).reached).toBe(true);
   });
+});
+
+describe('chart helpers', () => {
+  it('ticks are round and cover the data', () => {
+    expect(niceTicks(0, 100)).toEqual([0, 50, 100]);
+    expect(niceTicks(75, 82.5)).toEqual([74, 76, 78, 80, 82, 84]);
+    expect(niceTicks(80, 80)).toEqual([80, 80.5]);
+    expect(niceTicks(-12, 100)[0]).toBeLessThanOrEqual(-12);
+  });
+  it('formats dates without locale differences', () => expect(fmtDate('2026-09-05')).toBe('5 Sep 2026'));
 });

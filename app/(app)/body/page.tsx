@@ -2,10 +2,10 @@ import Link from 'next/link';
 import { gate } from '@/lib/auth';
 import { loadAll } from '@/lib/db';
 import { MEASURES } from '@/lib/measures';
+import { COLORS } from '@/lib/stats';
 import { Chart } from '@/components/Chart';
 
 export const dynamic = 'force-dynamic';
-const COLORS = ['#e0634d', '#1f8a8a'];
 
 export default async function Body({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
   const { m } = await searchParams;

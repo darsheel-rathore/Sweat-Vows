@@ -20,7 +20,7 @@ function target(me: { id: string; role: string }, formId: FormDataEntryValue | n
 }
 
 export async function saveCheckin(fd: FormData) {
-  const me = await gate();
+  const me = await gate(true);
   const who = target(me, fd.get('forId'));
   const date = String(fd.get('date') ?? '');
   const weight = num(fd.get('weight'));
@@ -44,7 +44,7 @@ export async function saveCheckin(fd: FormData) {
 }
 
 export async function deleteCheckin(fd: FormData) {
-  const me = await gate();
+  const me = await gate(true);
   const id = String(fd.get('id') ?? '');
   let q = db().from('checkins_sweat_vows').delete().eq('id', id);
   if (me.role !== 'admin') q = q.eq('clerk_id', me.id);
@@ -54,7 +54,7 @@ export async function deleteCheckin(fd: FormData) {
 }
 
 export async function saveProfile(fd: FormData) {
-  const me = await gate();
+  const me = await gate(true);
   const who = target(me, fd.get('forId'));
   const name = String(fd.get('name') ?? '').trim().slice(0, 40);
   const start = num(fd.get('start'));
@@ -67,7 +67,7 @@ export async function saveProfile(fd: FormData) {
 }
 
 export async function saveWedding(fd: FormData) {
-  const me = await gate();
+  const me = await gate(true);
   if (me.role !== 'admin') redirect('/settings'); // admin only
   const d = String(fd.get('wedding') ?? '');
   await db().from('app_settings_sweat_vows').update({ wedding_date: /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null }).eq('id', 1);

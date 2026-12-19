@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 const TABS = [
   { href: '/', label: 'Home' },
@@ -12,10 +13,17 @@ const TABS = [
 
 export function Nav() {
   const path = usePathname();
+  const router = useRouter();
+  // Reopening the app from the background pulls in the partner's latest entries.
+  useEffect(() => {
+    const onShow = () => { if (document.visibilityState === 'visible') router.refresh(); };
+    document.addEventListener('visibilitychange', onShow);
+    return () => document.removeEventListener('visibilitychange', onShow);
+  }, [router]);
   return (
     <nav className="tabs">
       {TABS.map((t) => (
-        <Link key={t.href} href={t.href} className={path === t.href ? 'on' : ''}>
+        <Link key={t.href} href={t.href} prefetch className={path === t.href ? 'on' : ''}>
           {t.label}
         </Link>
       ))}

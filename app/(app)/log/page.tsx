@@ -3,6 +3,7 @@ import { loadAll } from '@/lib/db';
 import { MEASURES } from '@/lib/measures';
 import { fmtDate, todayIST } from '@/lib/stats';
 import { deleteCheckin, saveCheckin } from '@/app/actions';
+import { SubmitButton } from '@/components/SubmitButton';
 
 export const dynamic = 'force-dynamic';
 const ERR: Record<string, string> = { date: 'Pick a valid date, not in the future.', weight: 'Enter a weight between 20 and 400 kg.', save: 'Could not save. Try again.' };
@@ -49,7 +50,7 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ e?
             ))}
           </div>
         </details>
-        <button className="btn">Save check-in</button>
+        <SubmitButton>Save check-in</SubmitButton>
       </form>
 
       <div className="card">
@@ -61,7 +62,7 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ e?
               <span>{fmtDate(c.on_date)} · <b>{c.weight_kg} kg</b>{Object.keys(c.measures).length > 0 && <span className="muted"> · +{Object.keys(c.measures).length} measures</span>}</span>
               <form action={deleteCheckin}>
                 <input type="hidden" name="id" value={c.id} />
-                <button className="btn small" aria-label={`Delete entry for ${c.on_date}`}>Delete</button>
+                <SubmitButton className="btn small" busy="Deleting…" aria-label={`Delete entry for ${c.on_date}`}>Delete</SubmitButton>
               </form>
             </div>
           ))}
