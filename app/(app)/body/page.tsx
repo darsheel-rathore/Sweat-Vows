@@ -1,9 +1,8 @@
-import Link from 'next/link';
 import { gate } from '@/lib/auth';
 import { loadAll } from '@/lib/db';
 import { MEASURES } from '@/lib/measures';
 import { COLORS } from '@/lib/stats';
-import { Chart } from '@/components/Chart';
+import { BodyChart } from '@/components/BodyChart';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,31 +18,27 @@ export default async function Body({ searchParams }: { searchParams: Promise<{ m
     return vals.length ? { first: vals[0], last: vals[vals.length - 1] } : null;
   };
 
-  const series = people.map((p, i) => ({
-    name: p.name,
-    color: COLORS[i % 2],
-    points: checkins.filter((c) => c.clerk_id === p.clerk_id && c.measures[sel.key] != null).map((c) => ({ date: c.on_date, y: c.measures[sel.key] })),
-  }));
+  const data = Object.fromEntries(
+    MEASURES.map((x) => [
+      x.key,
+      people.map((p, i) => ({
+        name: p.name,
+        color: COLORS[i % 2],
+        points: checkins.filter((c) => c.clerk_id === p.clerk_id && c.measures[x.key] != null).map((c) => ({ date: c.on_date, y: c.measures[x.key] })),
+      })),
+    ]),
+  );
 
   return (
     <>
       <h1>Body</h1>
-      <div className="chips">
-        {MEASURES.map((m) => (
-          <Link key={m.key} href={`/body?m=${m.key}`} className={m.key === sel.key ? 'on' : ''}>{m.label}</Link>
-        ))}
-      </div>
-      <div className="card">
-        <h2>{sel.label}</h2>
-        <Chart series={series} unit="cm" />
-      </div>
+      <BodyChart measures={MEASURES.map(({ key, label }) => ({ key, label }))} data={data} initial={sel.key} />
 
       <div className="card">
         <h2>Change since the first entry</h2>
         <div className="list">
           {MEASURES.map((m) => (
-            <Link key={m.key} href={`/body?m=${m.key}`} className="row-link">
-              <div>
+            <div key={m.key}>
                 <span>{m.label}</span>
                 <span style={{ display: 'flex', gap: 14 }}>
                   {people.map((p, i) => {
@@ -54,8 +49,7 @@ export default async function Body({ searchParams }: { searchParams: Promise<{ m
                     return <span key={p.clerk_id} className={cls} style={cls ? undefined : { color: COLORS[i % 2] }}>{p.name}: {d > 0 ? '+' : ''}{d}</span>;
                   })}
                 </span>
-              </div>
-            </Link>
+            </div>
           ))}
         </div>
       </div>
