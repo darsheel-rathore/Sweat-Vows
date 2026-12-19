@@ -4,8 +4,8 @@ import { ImageResponse } from 'next/og';
 export const runtime = 'edge';
 
 // Two interlocking rings. Only 3 sizes are served.
-export async function GET(_: Request, { params }: { params: { size: string } }) {
-  const px = Number(params.size);
+export async function GET(_: Request, { params }: { params: Promise<{ size: string }> }) {
+  const px = Number((await params).size);
   if (![180, 192, 512].includes(px)) return new Response('Not found', { status: 404 });
   const r = px * 0.3, ring = px * 0.05;
   const circle = (left: number, color: string) => (

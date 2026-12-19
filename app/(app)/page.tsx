@@ -8,7 +8,8 @@ export const dynamic = 'force-dynamic';
 const COLORS = ['#e0634d', '#1f8a8a'];
 const kg = (n: number) => (Math.round(n * 10) / 10).toFixed(1);
 
-export default async function Home({ searchParams }: { searchParams: { saved?: string } }) {
+export default async function Home({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+  const { saved } = await searchParams;
   const me = await gate();
   const { people, checkins, wedding } = await loadAll();
   const today = todayIST();
@@ -43,7 +44,7 @@ export default async function Home({ searchParams }: { searchParams: { saved?: s
         <h1>Sweat &amp; Vows</h1>
         {daysLeft != null && <span className="muted">{daysLeft > 0 ? `${daysLeft} days to go` : daysLeft === 0 ? 'Today!' : 'Married!'}</span>}
       </div>
-      {searchParams.saved && <div className="ok">Saved.</div>}
+      {saved && <div className="ok">Saved.</div>}
       {wedding == null && <p className="muted"><Link href="/settings">Set the wedding date</Link> to see pace targets.</p>}
 
       {ranked.length > 1 && (

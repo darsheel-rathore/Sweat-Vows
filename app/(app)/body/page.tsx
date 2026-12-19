@@ -7,10 +7,11 @@ import { Chart } from '@/components/Chart';
 export const dynamic = 'force-dynamic';
 const COLORS = ['#e0634d', '#1f8a8a'];
 
-export default async function Body({ searchParams }: { searchParams: { m?: string } }) {
+export default async function Body({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
+  const { m } = await searchParams;
   await gate();
   const { people, checkins } = await loadAll();
-  const sel = MEASURES.find((m) => m.key === searchParams.m) ?? MEASURES[0];
+  const sel = MEASURES.find((x) => x.key === m) ?? MEASURES[0];
 
   // first -> latest value of one measure for one person
   const span = (id: string, key: string) => {

@@ -5,7 +5,8 @@ import { saveProfile, saveWedding } from '@/app/actions';
 
 export const dynamic = 'force-dynamic';
 
-export default async function Settings({ searchParams }: { searchParams: { saved?: string; e?: string } }) {
+export default async function Settings({ searchParams }: { searchParams: Promise<{ saved?: string; e?: string }> }) {
+  const sp = await searchParams;
   const me = await gate();
   const { people, wedding } = await loadAll();
   const editable = people.filter((p) => me.role === 'admin' || p.clerk_id === me.id);
@@ -16,8 +17,8 @@ export default async function Settings({ searchParams }: { searchParams: { saved
         <h1>Settings</h1>
         <UserButton />
       </div>
-      {searchParams.saved && <div className="ok">Saved.</div>}
-      {searchParams.e && <div className="err">Check the name and weights (20–400 kg).</div>}
+      {sp.saved && <div className="ok">Saved.</div>}
+      {sp.e && <div className="err">Check the name and weights (20–400 kg).</div>}
 
       <form action={saveWedding} className="card">
         <h2>Wedding date</h2>

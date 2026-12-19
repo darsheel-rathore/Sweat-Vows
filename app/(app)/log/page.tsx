@@ -7,7 +7,8 @@ import { deleteCheckin, saveCheckin } from '@/app/actions';
 export const dynamic = 'force-dynamic';
 const ERR: Record<string, string> = { date: 'Pick a valid date, not in the future.', weight: 'Enter a weight between 20 and 400 kg.', save: 'Could not save. Try again.' };
 
-export default async function Log({ searchParams }: { searchParams: { e?: string } }) {
+export default async function Log({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
+  const { e } = await searchParams;
   const me = await gate();
   const { people, checkins } = await loadAll();
   const mine = checkins.filter((c) => c.clerk_id === me.id);
@@ -17,7 +18,7 @@ export default async function Log({ searchParams }: { searchParams: { e?: string
   return (
     <>
       <h1>Log</h1>
-      {searchParams.e && <div className="err">{ERR[searchParams.e] ?? 'Something went wrong.'}</div>}
+      {e && <div className="err">{ERR[e] ?? 'Something went wrong.'}</div>}
       <form action={saveCheckin} className="card">
         {me.role === 'admin' && (
           <>
